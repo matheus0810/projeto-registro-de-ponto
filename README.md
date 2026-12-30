@@ -8,9 +8,15 @@ Aplicação de registro de ponto em Next.js (TypeScript), com banco Postgres no 
 ## O que faz
 
 - **Registrar ponto**: quatro batimentos por dia (entrada, saída, entrada, saída), com horas trabalhadas e hora de saída prevista em tempo real. Também dá para simular um batimento em outra hora.
-- **Relatório mensal**: batimentos e saldo de cada dia, com jornada de 8 horas em dias úteis. Dias antes da admissão ou depois do desligamento não são descontados, e o dia de hoje só conta depois do primeiro batimento. Administradores consultam qualquer usuário.
-- **Relatório gerencial** (administradores): funcionários ativos, faltas do dia e total de horas no mês.
-- **Usuários** (administradores): cadastro, edição e exclusão. Quem tem data de desligamento não entra, e quem tem registros de ponto não pode ser excluído.
+- **Relatório mensal**: batimentos e saldo de cada dia, com jornada de 8 horas em dias úteis. Dias antes da admissão ou depois do desligamento não são descontados, e o dia de hoje só conta depois do primeiro batimento.
+- **Relatório gerencial**: funcionários ativos, faltas do dia e total de horas no mês, com filtro por empresa para o administrador.
+- **Empresas** e **Usuários**: cadastro da estrutura empresa → chefe → funcionário. Quem tem data de desligamento não entra, e quem tem registros de ponto ou equipe não pode ser excluído.
+
+| Perfil | Relatório mensal | Relatório gerencial | Empresas e usuários |
+| --- | --- | --- | --- |
+| Funcionário | O próprio | Não | Não |
+| Chefe | O próprio e o da equipe | Da equipe | Não |
+| Administrador | De todos | De todos | Sim |
 
 Todas as datas e horas seguem o horário de São Paulo.
 

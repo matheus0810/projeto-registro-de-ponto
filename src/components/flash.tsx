@@ -5,6 +5,7 @@ import { Alert } from './alert'
 
 const MESSAGES = {
   'acesso-negado': ['error', 'Acesso negado!'],
+  'empresa-alterada': ['success', 'Empresa alterada com sucesso!'],
   'usuario-criado': ['success', 'Usuário cadastrado com sucesso!'],
   'usuario-alterado': ['success', 'Usuário alterado com sucesso!'],
 } as const

@@ -85,19 +85,24 @@ async function seed() {
 
   const password = await bcrypt.hash('a', 10)
   const users = [
-    ['Admin', 'admin@cod3r.com.br', null, true],
-    ['Chaves', 'chaves@cod3r.com.br', null, true],
-    ['Seu Barriga', 'barriga@cod3r.com.br', null, false],
-    ['Seu Madruga', 'madruga@cod3r.com.br', null, false],
-    ['Quico', 'quico@cod3r.com.br', '2019-01-01', false],
+    ['Admin', 'admin@cod3r.com.br', null, 'admin'],
+    ['Chaves', 'chaves@cod3r.com.br', null, 'chefe'],
+    ['Seu Barriga', 'barriga@cod3r.com.br', null, 'funcionario'],
+    ['Seu Madruga', 'madruga@cod3r.com.br', null, 'funcionario'],
+    ['Quico', 'quico@cod3r.com.br', '2019-01-01', 'funcionario'],
   ]
   const ids = []
   await client.query('BEGIN')
-  for (const [name, email, endDate, isAdmin] of users) {
+  const company = await client.query("INSERT INTO companies (name) VALUES ('Vila do Chaves') RETURNING id")
+  for (const [name, email, endDate, role] of users) {
     const result = await client.query(
-      `INSERT INTO users (name, email, password, start_date, end_date, is_admin)
-       VALUES ($1, $2, $3, '2000-01-01', $4, $5) RETURNING id`,
-      [name, email, password, endDate, isAdmin],
+      `INSERT INTO users (name, email, password, start_date, end_date, is_admin, is_manager, company_id, manager_id)
+       VALUES ($1, $2, $3, '2000-01-01', $4, $5, $6, $7, $8) RETURNING id`,
+      [
+        name, email, password, endDate, role === 'admin', role === 'chefe',
+        role === 'admin' ? null : company.rows[0].id,
+        role === 'funcionario' ? ids[1] : null, // equipe do Chaves
+      ],
     )
     ids.push(result.rows[0].id)
   }

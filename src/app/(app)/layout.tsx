@@ -18,7 +18,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="shell">
       <aside className="sidebar">
         <Logo />
-        <Nav isAdmin={user.is_admin} />
+        <Nav role={user.role} />
         <dl className="clocks">
           <div data-active={activeClock === 'workedTime'}>
             <dt>Horas trabalhadas</dt>

@@ -61,17 +61,15 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .icon-button.danger { color: var(--danger); }
 .icon-button.danger:hover { background: var(--danger-soft); }
 
-input:not([type='checkbox']), select {
+input, select {
   width: 100%; min-height: 44px; padding: 0.5rem 0.75rem;
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
 }
-input[aria-invalid='true'] { border-color: var(--danger); }
+input[aria-invalid='true'], select[aria-invalid='true'] { border-color: var(--danger); }
 .field { display: grid; gap: 0.375rem; align-content: start; min-width: 0; }
 .field label { font-weight: 600; font-size: 0.9375rem; }
 .field p { font-size: 0.875rem; }
 .field-error { color: var(--danger); }
-.checkbox { display: flex; align-items: center; gap: 0.625rem; min-height: 44px; font-weight: 600; }
-.checkbox input { width: 20px; height: 20px; accent-color: var(--primary); }
 
 .alert { display: flex; gap: 0.625rem; align-items: center; padding: 0.75rem 1rem; border-radius: var(--radius); }
 .alert svg { flex: none; }
@@ -163,11 +161,18 @@ tbody th .muted { font-weight: 400; }
 tr[data-weekend='true'] { background: var(--bg); }
 tr[data-today='true'] { background: var(--primary-soft); }
 .row-actions { display: flex; margin-left: -0.75rem; }
-.tag { margin-left: 0.375rem; padding: 0.125rem 0.5rem; border-radius: 99px; background: var(--primary-soft); color: var(--primary); font-size: 0.8125rem; font-weight: 600; }
+.tag { margin-left: 0.25rem; padding: 0.125rem 0.5rem; border-radius: 99px; background: var(--primary-soft); color: var(--primary); font-size: 0.8125rem; font-weight: 600; }
 .people { margin-top: 1rem; list-style: none; }
 .people li { padding-block: 0.625rem; border-top: 1px solid var(--line); }
+.company-head { display: flex; align-items: center; }
+.company-head h2 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tree, .tree ul { list-style: none; }
+.tree > li { padding-block: 0.625rem; border-top: 1px solid var(--line); }
+.tree ul { margin: 0.375rem 0 0 0.5rem; padding-left: 1rem; border-left: 2px solid var(--line); }
+.tree ul li { padding-block: 0.25rem; }
+.tree a { text-underline-offset: 3px; text-decoration-color: var(--line); }
 .user-form { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
-.user-form .alert, .form-actions, .checkbox { grid-column: 1 / -1; }
+.user-form .alert, .form-actions { grid-column: 1 / -1; }
 .form-actions { display: flex; gap: 0.75rem; }
 
 @media (max-width: 800px) {

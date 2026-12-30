@@ -61,6 +61,13 @@ export async function requireUser() {
 
 export async function requireAdmin() {
   const user = await requireUser()
-  if (!user.is_admin) redirect('/?aviso=acesso-negado')
+  if (user.role !== 'admin') redirect('/?aviso=acesso-negado')
+  return user
+}
+
+/** Administradores e chefes. */
+export async function requireManager() {
+  const user = await requireUser()
+  if (user.role === 'funcionario') redirect('/?aviso=acesso-negado')
   return user
 }

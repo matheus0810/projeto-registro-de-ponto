@@ -103,8 +103,14 @@ describe('datas', () => {
 describe('usuário', () => {
   const valid = {
     name: 'Ana', email: 'ana@empresa.com', password: 'x', confirm_password: 'x',
-    start_date: '2024-01-01', end_date: '', is_admin: false,
+    start_date: '2024-01-01', end_date: '', role: 'funcionario' as const, company_id: 1, manager_id: null,
   }
+  it('exige empresa de chefe e funcionário, mas não do administrador', () => {
+    expect(validateUser({ ...valid, company_id: null })).toEqual({ company_id: 'Empresa é um campo obrigatório.' })
+    expect(validateUser({ ...valid, company_id: null, role: 'chefe' })).toHaveProperty('company_id')
+    expect(validateUser({ ...valid, company_id: null, role: 'admin' })).toEqual({})
+    expect(validateUser({ ...valid, role: 'x' as 'chefe' })).toHaveProperty('role')
+  })
   it('valida os campos', () => {
     expect(validateUser(valid)).toEqual({})
     expect(Object.keys(validateUser({ ...valid, name: '', email: 'ana', start_date: '' }))).toEqual(['name', 'email', 'start_date'])

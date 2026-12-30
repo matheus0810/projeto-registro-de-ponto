@@ -1,5 +1,8 @@
 import { isValidDate } from './datas'
 
+export const ROLES = { funcionario: 'Funcionário', chefe: 'Chefe', admin: 'Administrador' } as const
+export type Role = keyof typeof ROLES
+
 export type UserForm = {
   name: string
   email: string
@@ -7,7 +10,9 @@ export type UserForm = {
   confirm_password: string
   start_date: string
   end_date: string
-  is_admin: boolean
+  role: Role
+  company_id: number | null
+  manager_id: number | null
 }
 
 export type UserErrors = Partial<Record<keyof UserForm, string>>
@@ -41,6 +46,10 @@ export function validateUser(user: UserForm): UserErrors {
   if (user.password && user.confirm_password && user.password !== user.confirm_password) {
     errors.password = errors.confirm_password = 'As senhas não são iguais.'
   }
+
+  // O administrador é do sistema; os demais pertencem a uma empresa
+  if (!Object.hasOwn(ROLES, user.role)) errors.role = 'Perfil inválido.'
+  else if (user.role !== 'admin' && !user.company_id) errors.company_id = 'Empresa é um campo obrigatório.'
 
   return errors
 }

@@ -4,7 +4,7 @@ import { PageTitle } from '@/components/page-title'
 import { formatMonth, formatSeconds, formatShortDate, formatWeekday, getNow, getPeriods, isWeekend } from '@/lib/datas'
 import { buildMonthlyReport, formatBalance, TIME_COLUMNS, TIME_LABELS } from '@/lib/ponto'
 import { requireUser } from '@/lib/session'
-import { listUsers } from '@/lib/users'
+import { listVisibleUsers } from '@/lib/users'
 import { getMonth } from '@/lib/working-hours'
 
 export const metadata: Metadata = { title: 'Relatório mensal' }
@@ -19,8 +19,8 @@ export default async function MonthlyReportPage({ searchParams }: PageProps<'/re
 
   const periods = getPeriods(now.date)
   const period = periods.find((month) => month === params.periodo) ?? now.date.slice(0, 7)
-  // Só administradores escolhem de quem é o relatório
-  const users = user.is_admin ? await listUsers() : []
+  // A escolha só vale dentro do que o perfil pode ver
+  const users = await listVisibleUsers(user)
   const selected = users.find(({ id }) => String(id) === params.usuario) ?? user
 
   const report = buildMonthlyReport(period, await getMonth(selected.id, period), now, selected)
@@ -31,7 +31,7 @@ export default async function MonthlyReportPage({ searchParams }: PageProps<'/re
       <PageTitle title="Relatório mensal" subtitle="Acompanhe seu saldo de horas" />
 
       <Form action="/relatorio-mensal" className="filters" key={`${selected.id}-${period}`}>
-        {user.is_admin && (
+        {user.role !== 'funcionario' && (
           <div className="field">
             <label htmlFor="usuario">Usuário</label>
             <select id="usuario" name="usuario" defaultValue={selected.id}>
