@@ -26,11 +26,6 @@ export function formatSeconds(seconds: number): string {
     .join(':')
 }
 
-/** Como formatSeconds, mas dando a volta na meia-noite: é uma hora do dia. */
-export function formatClock(seconds: number): string {
-  return formatSeconds(((seconds % 86400) + 86400) % 86400)
-}
-
 const toUTC = (date: string) => new Date(`${date}T00:00:00Z`)
 
 export function isValidDate(date: string): boolean {

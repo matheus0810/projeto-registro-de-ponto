@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { formatClock, getMonthDays, getNow, getPeriods, isValidDate, normalizeTime, parseTime } from './datas'
+import { getMonthDays, getNow, getPeriods, isValidDate, normalizeTime, parseTime } from './datas'
 import {
-  buildMonthlyReport, emptyDay, getActiveClock, getBalance, getExitTime, getNextTime, getWorkedTime,
+  buildMonthlyReport, emptyDay, getBalance, getNextTime, getWorkedTime, isWorking,
   type DayRecord,
 } from './ponto'
 import { validateUser } from './usuario'
@@ -20,11 +20,9 @@ describe('batimentos', () => {
     expect(getNextTime(day(['08:00:00', '12:00:00', '13:00:00', '17:00:00']))).toBeNull()
   })
 
-  it('alterna o relógio ativo', () => {
+  it('sabe quando há turno aberto', () => {
     const times = ['08:00:00', '12:00:00', '13:00:00', '17:00:00']
-    expect([0, 1, 2, 3, 4].map((n) => getActiveClock(day(times.slice(0, n))))).toEqual([
-      'exitTime', 'workedTime', 'exitTime', 'workedTime', null,
-    ])
+    expect([0, 1, 2, 3, 4].map((n) => isWorking(day(times.slice(0, n))))).toEqual([false, true, false, true, false])
   })
 
   it('conta turnos abertos até agora', () => {
@@ -33,16 +31,6 @@ describe('batimentos', () => {
     expect(getWorkedTime(day(['08:00:00', '12:00:00']), at('12:40'))).toBe(4 * 3600)
     expect(getWorkedTime(day(['08:00:00', '12:00:00', '13:00:00']), at('15:00'))).toBe(6 * 3600)
     expect(getWorkedTime(day(['08:00:00', '12:00:00', '13:00:00', '18:00:00']), at('23:00'))).toBe(9 * 3600)
-  })
-
-  it('prevê a hora de saída', () => {
-    const exit = (times: string[], now: string) => formatClock(getExitTime(day(times), at(now)))
-    expect(exit([], '09:00')).toBe('17:00:00')
-    expect(exit([], '20:00')).toBe('04:00:00')
-    expect(exit(['08:00:00'], '10:00')).toBe('16:00:00')
-    expect(exit(['08:00:00', '12:00:00'], '12:30')).toBe('16:30:00')
-    expect(exit(['08:00:00', '12:00:00', '13:00:00'], '15:00')).toBe('17:00:00')
-    expect(exit(['08:00:00', '12:00:00', '13:00:00', '17:45:00'], '20:00')).toBe('17:45:00')
   })
 })
 

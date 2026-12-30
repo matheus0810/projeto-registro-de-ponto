@@ -23,11 +23,10 @@ export function getNextTime(times: Times): TimeColumn | null {
   return TIME_COLUMNS.find((column) => !times[column]) ?? null
 }
 
-/** Qual relógio anda: a hora de saída enquanto se está fora, as horas trabalhadas enquanto se está dentro. */
-export function getActiveClock(times: Times): 'exitTime' | 'workedTime' | null {
+/** Se há um turno aberto: entrou e ainda não saiu. */
+export function isWorking(times: Times): boolean {
   const next = getNextTime(times)
-  if (!next) return null
-  return next === 'time1' || next === 'time3' ? 'exitTime' : 'workedTime'
+  return next === 'time2' || next === 'time4'
 }
 
 const interval = (start: string | null, end: string | null, now: number) =>
@@ -36,17 +35,6 @@ const interval = (start: string | null, end: string | null, now: number) =>
 /** Segundos trabalhados no dia; um turno aberto conta até agora. */
 export function getWorkedTime(t: Times, now: number): number {
   return interval(t.time1, t.time2, now) + interval(t.time3, t.time4, now)
-}
-
-export function getLunchTime(t: Times, now: number): number {
-  return interval(t.time2, t.time3, now)
-}
-
-/** Hora de saída prevista para completar 8h, em segundos desde a meia-noite. */
-export function getExitTime(t: Times, now: number): number {
-  if (!t.time1) return now + DAILY_TIME
-  if (t.time4) return parseTime(t.time4)
-  return parseTime(t.time1) + DAILY_TIME + getLunchTime(t, now)
 }
 
 export type Employment = { start_date: string; end_date: string | null }
