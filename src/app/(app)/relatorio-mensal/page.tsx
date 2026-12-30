@@ -23,7 +23,7 @@ export default async function MonthlyReportPage({ searchParams }: PageProps<'/re
   const users = user.is_admin ? await listUsers() : []
   const selected = users.find(({ id }) => String(id) === params.usuario) ?? user
 
-  const report = buildMonthlyReport(period, await getMonth(selected.id, period), now)
+  const report = buildMonthlyReport(period, await getMonth(selected.id, period), now, selected)
   const balance = formatBalance(report.balance)
 
   return (

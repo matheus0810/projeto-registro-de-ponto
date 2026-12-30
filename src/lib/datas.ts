@@ -43,11 +43,6 @@ export function isWeekend(date: string): boolean {
   return [0, 6].includes(toUTC(date).getUTCDay())
 }
 
-/** Dia útil que já começou: o dia de hoje conta. */
-export function isPastWorkday(date: string, today: string): boolean {
-  return !isWeekend(date) && date <= today
-}
-
 /** Todas as datas de um mês aaaa-mm. */
 export function getMonthDays(month: string): string[] {
   const [year, monthNumber] = month.split('-').map(Number)

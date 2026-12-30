@@ -1,4 +1,4 @@
-import { formatSeconds, getMonthDays, isPastWorkday, parseTime, type Now } from './datas'
+import { formatSeconds, getMonthDays, isWeekend, parseTime, type Now } from './datas'
 
 export const DAILY_TIME = 8 * 60 * 60
 
@@ -49,9 +49,22 @@ export function getExitTime(t: Times, now: number): number {
   return parseTime(t.time1) + DAILY_TIME + getLunchTime(t, now)
 }
 
+export type Employment = { start_date: string; end_date: string | null }
+
+/**
+ * Se o dia cobra a jornada de 8h: dia útil com batimento ou, sem batimento,
+ * dia útil já encerrado entre a admissão e o desligamento.
+ */
+export function isDueDay(day: DayRecord, today: string, { start_date, end_date }: Employment): boolean {
+  const date = day.work_date
+  if (isWeekend(date)) return false
+  if (day.time1) return true
+  return date < today && date >= start_date && (!end_date || date <= end_date)
+}
+
 /** Saldo do dia: '' (nada a cobrar), '-' (exatas 8h) ou ±HH:MM:SS. */
-export function getBalance(day: DayRecord, today: string): string {
-  if (!day.time1 && !isPastWorkday(day.work_date, today)) return ''
+export function getBalance(day: DayRecord, today: string, employment: Employment): string {
+  if (!day.time1 && !isDueDay(day, today, employment)) return ''
   if (day.worked_time === DAILY_TIME) return '-'
   return formatBalance(day.worked_time - DAILY_TIME)
 }
@@ -60,13 +73,13 @@ export function formatBalance(seconds: number): string {
   return `${seconds >= 0 ? '+' : '-'}${formatSeconds(seconds)}`
 }
 
-export function buildMonthlyReport(month: string, records: DayRecord[], now: Now) {
+export function buildMonthlyReport(month: string, records: DayRecord[], now: Now, employment: Employment) {
   const byDate = new Map(records.map((record) => [record.work_date, record]))
   const days = getMonthDays(month).map((date) => byDate.get(date) ?? emptyDay(date))
   const workedTime = days.reduce((sum, day) => sum + day.worked_time, 0)
-  const workdays = days.filter((day) => isPastWorkday(day.work_date, now.date)).length
+  const workdays = days.filter((day) => isDueDay(day, now.date, employment)).length
   return {
-    days: days.map((day) => ({ ...day, balance: getBalance(day, now.date) })),
+    days: days.map((day) => ({ ...day, balance: getBalance(day, now.date, employment) })),
     workedTime,
     balance: workedTime - workdays * DAILY_TIME,
   }

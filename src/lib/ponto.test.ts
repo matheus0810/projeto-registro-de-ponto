@@ -48,27 +48,39 @@ describe('batimentos', () => {
 
 describe('saldo', () => {
   const today = '2024-05-08' // quarta-feira
+  const veteran = { start_date: '2000-01-01', end_date: null }
   it('por dia', () => {
-    expect(getBalance(day(['08:00:00'], 8 * 3600), today)).toBe('-')
-    expect(getBalance(day(['08:00:00'], 9 * 3600), today)).toBe('+01:00:00')
-    expect(getBalance(day(['08:00:00'], 7.5 * 3600), today)).toBe('-00:30:00')
-    expect(getBalance(emptyDay(today), today)).toBe('-08:00:00')
-    expect(getBalance(emptyDay('2024-05-09'), today)).toBe('')
-    expect(getBalance(emptyDay('2024-05-04'), today)).toBe('')
+    expect(getBalance(day(['08:00:00'], 8 * 3600), today, veteran)).toBe('-')
+    expect(getBalance(day(['08:00:00'], 9 * 3600), today, veteran)).toBe('+01:00:00')
+    expect(getBalance(day(['08:00:00'], 7.5 * 3600), today, veteran)).toBe('-00:30:00')
+    expect(getBalance(emptyDay('2024-05-07'), today, veteran)).toBe('-08:00:00')
+    expect(getBalance(emptyDay(today), today, veteran)).toBe('')
+    expect(getBalance(emptyDay('2024-05-09'), today, veteran)).toBe('')
+    expect(getBalance(emptyDay('2024-05-04'), today, veteran)).toBe('')
   })
 
   it('mensal, contando dias úteis até hoje', () => {
-    const report = buildMonthlyReport('2024-05', [day(['08:00:00'], 9 * 3600)], { date: today, seconds: 0 })
+    const report = buildMonthlyReport('2024-05', [day(['08:00:00'], 9 * 3600)], { date: today, seconds: 0 }, veteran)
     expect(report.days).toHaveLength(31)
     expect(report.workedTime).toBe(9 * 3600)
     expect(report.balance).toBe((9 - 6 * 8) * 3600)
   })
 
+  it('não cobra dias fora do vínculo nem hoje sem batimento', () => {
+    const now = { date: today, seconds: 0 }
+    const balance = (start_date: string, end_date: string | null, records: DayRecord[] = []) =>
+      buildMonthlyReport('2024-05', records, now, { start_date, end_date }).balance / 3600
+    expect(balance(today, null)).toBe(0)
+    expect(balance('2024-05-06', null)).toBe(-16)
+    expect(balance('2000-01-01', '2024-05-02')).toBe(-16)
+    expect(balance(today, null, [day(['08:00:00'], 9 * 3600)])).toBe(1)
+  })
+
   it('respeita o período escolhido, não o mês atual', () => {
-    const report = buildMonthlyReport('2024-02', [day(['08:00:00'], 8 * 3600, '2024-02-29')], { date: today, seconds: 0 })
+    const report = buildMonthlyReport('2024-02', [day(['08:00:00'], 8 * 3600, '2024-02-29')], { date: today, seconds: 0 }, veteran)
     expect(report.days.at(-1)).toMatchObject({ work_date: '2024-02-29', time1: '08:00:00' })
     expect(report.balance).toBe((8 - 21 * 8) * 3600)
-    expect(buildMonthlyReport('2024-06', [], { date: today, seconds: 0 }).balance).toBe(0)
+    expect(buildMonthlyReport('2024-06', [], { date: today, seconds: 0 }, veteran).balance).toBe(0)
   })
 })
 
