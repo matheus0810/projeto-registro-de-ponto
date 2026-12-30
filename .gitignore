@@ -1,1 +1,9 @@
-env.ini
+node_modules/
+.next/
+.vercel/
+.env
+.env.*
+!.env.example
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
