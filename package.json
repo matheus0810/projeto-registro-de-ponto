@@ -12,6 +12,7 @@
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "db:deploy": "node scripts/db.mjs deploy",
     "db:setup": "node --env-file-if-exists=.env.local scripts/db.mjs setup",
     "db:admin": "node --env-file-if-exists=.env.local scripts/db.mjs admin",
     "db:seed": "node --env-file-if-exists=.env.local scripts/db.mjs seed"

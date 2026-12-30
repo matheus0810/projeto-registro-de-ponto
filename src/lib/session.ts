@@ -1,4 +1,5 @@
 import 'server-only'
+import { createHash } from 'node:crypto'
 import { SignJWT, jwtVerify } from 'jose'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
@@ -9,11 +10,14 @@ const COOKIE = 'sessao'
 const DURATION = 12 * 60 * 60
 
 function getSecret() {
-  const secret = process.env.SESSION_SECRET
-  if (!secret || secret.length < 32) {
-    throw new Error('SESSION_SECRET não está definida ou tem menos de 32 caracteres.')
+  const { SESSION_SECRET, DATABASE_URL } = process.env
+  if (SESSION_SECRET) {
+    if (SESSION_SECRET.length < 32) throw new Error('SESSION_SECRET deve ter ao menos 32 caracteres.')
+    return new TextEncoder().encode(SESSION_SECRET)
   }
-  return new TextEncoder().encode(secret)
+  // Sem chave própria, deriva da URL do banco, que já é secreta e traz uma senha aleatória do Neon
+  if (!DATABASE_URL) throw new Error('DATABASE_URL não está definida.')
+  return createHash('sha256').update(`sessao:${DATABASE_URL}`).digest()
 }
 
 export async function createSession(userId: number) {

@@ -7,6 +7,11 @@ const DAILY_TIME = 8 * 3600
 const command = process.argv[2]
 
 if (!process.env.DATABASE_URL) {
+  if (command === 'deploy') {
+    // O primeiro deploy pode acontecer antes de o banco ser conectado
+    console.warn('AVISO: DATABASE_URL não definida. Conecte o Neon em Storage e refaça o deploy.')
+    process.exit(0)
+  }
   console.error('Defina DATABASE_URL no arquivo .env.local.')
   process.exit(1)
 }
@@ -14,8 +19,12 @@ if (!process.env.DATABASE_URL) {
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL })
 
 async function setup() {
+  await client.query('BEGIN')
+  // Dois deploys simultâneos não podem criar as tabelas ao mesmo tempo
+  await client.query('SELECT pg_advisory_xact_lock(20260101)')
   await client.query(await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8'))
-  console.log('Tabelas criadas.')
+  await client.query('COMMIT')
+  console.log('Tabelas prontas.')
 }
 
 /** Cria o primeiro administrador (ou redefine a senha dele, se o e-mail já existir). */
@@ -32,6 +41,15 @@ async function admin() {
     [ADMIN_NAME, ADMIN_EMAIL.trim(), await bcrypt.hash(ADMIN_PASSWORD, 10)],
   )
   console.log(`Administrador ${ADMIN_EMAIL} pronto.`)
+}
+
+/** Roda em todo deploy da Vercel: cria as tabelas e, só em banco sem usuários, o administrador. */
+async function deploy() {
+  await setup()
+  const { rows } = await client.query('SELECT EXISTS (SELECT 1 FROM users) AS has_users')
+  if (rows[0].has_users) return
+  if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) await admin()
+  else console.warn('AVISO: nenhum usuário no banco. Defina ADMIN_EMAIL e ADMIN_PASSWORD e refaça o deploy.')
 }
 
 const TEMPLATES = {
@@ -90,7 +108,7 @@ async function seed() {
   console.log('Dados de demonstração criados. Entre com admin@cod3r.com.br e senha "a".')
 }
 
-const commands = { setup, admin, seed }
+const commands = { deploy, setup, admin, seed }
 if (!commands[command]) {
   console.error('Comando inválido. Use: setup, admin ou seed.')
   process.exit(1)
